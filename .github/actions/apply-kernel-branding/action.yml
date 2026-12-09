@@ -45,7 +45,17 @@ runs:
 
         KMI=""
         if [ "$KEEP_KMI" = "true" ]; then
-          KMI=$(grep -h "^KMI_GENERATION" build.config.common build.config.constants 2>/dev/null | head -n 1 | cut -d= -f2)
+          # Some kernel branches only provide one of these optional files.
+          # Avoid grep failures (and head SIGPIPE) under bash -e -o pipefail.
+          KMI_FILES=()
+          for file in build.config.common build.config.constants; do
+            if [ -f "$file" ]; then
+              KMI_FILES+=("$file")
+            fi
+          done
+          if [ "${#KMI_FILES[@]}" -gt 0 ]; then
+            KMI=$(awk -F= '/^KMI_GENERATION=/{print $2; exit}' "${KMI_FILES[@]}")
+          fi
           if [ -z "$KMI" ]; then
             echo "WARNING: KMI_GENERATION not found, falling back to legacy branding"
           fi
