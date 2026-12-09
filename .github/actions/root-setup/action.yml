@@ -164,6 +164,14 @@ runs:
         python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
           "${{ github.workspace }}/.github/actions/root-setup/enable-root-configuration.fragment" \
           --dest wild_defconfig.fragment --label enable-root-configuration
+    - name: Enable KPM for SukiSU
+      if: inputs.flavor == 'sukisu-ultra'
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      run: |
+        python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
+          "${{ github.workspace }}/.github/actions/root-setup/enable-sukisu-kpm.fragment" \
+          --dest wild_defconfig.fragment --label enable-sukisu-kpm
     - name: Soften KernelSU-Next Kbuild config guard for mrproper
       if: inputs.flavor == 'next'
       shell: bash
