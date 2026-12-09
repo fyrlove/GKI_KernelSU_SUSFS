@@ -1,0 +1,19 @@
+name: Retry requested build after branding fix
+on:
+  push:
+    branches: [codex/retry-branding-20261209]
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch main with requested device parameters
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --method POST "repos/$GH_REPO/actions/workflows/main.yml/dispatches" --input - <<'JSON'
+          {"ref": "main", "inputs": {"release_type": "CI", "kernel_build_version": "5.10.x-android12", "os_patch_level": "2024-05", "page_size": "4k", "commit_mode": "verified", "root_flavor": "SukiSU-Ultra", "use_susfs": "true", "use_nomount": "true", "use_bbg": "true", "use_misc": "true", "use_net": "false", "use_ds": "false", "use_usba": "false", "use_ntsync": "false", "use_ptrace": "false", "use_unicode": "false", "use_perf": "false", "allow_version_mismatch": "false", "keep_kmi": "true", "test_release_notes": "false"}}
+          JSON
